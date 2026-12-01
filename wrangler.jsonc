@@ -14,9 +14,9 @@
   "routes": [
     // The advanced method. A custom domain: Cloudflare creates the DNS
     // record and the certificate.
-    { "pattern": "openpgpkey.omarchy.org", "custom_domain": true },
+    { "pattern": "openpgpkey.sigmaos.org", "custom_domain": true },
     // The direct method, on the website's host. A route takes precedence
     // over the website's custom domain for this path only.
-    { "pattern": "omarchy.org/.well-known/openpgpkey/*", "zone_name": "omarchy.org" }
+    { "pattern": "sigmaos.org/.well-known/openpgpkey/*", "zone_name": "sigmaos.org" }
   ]
 }

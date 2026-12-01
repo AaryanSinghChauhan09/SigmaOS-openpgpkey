@@ -14,7 +14,7 @@ permissions:
 jobs:
   files:
     # The committed WKD files are exactly what gpg-wks-client writes from
-    # omarchy.gpg, and omarchy.gpg is still the key 40DFB630.
+    # sigmaos.gpg, and sigmaos.gpg is still the key 40DFB630.
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-26.04
     steps:
@@ -22,13 +22,13 @@ jobs:
         with:
           persist-credentials: false
       - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends gpg-wks-client
-      - name: omarchy.gpg is 40DFB630FF42BCFFB047046CF0134EE680CAC571
+      - name: sigmaos.gpg is 40DFB630FF42BCFFB047046CF0134EE680CAC571
         run: |
-          fpr=$(gpg --with-colons --show-keys omarchy.gpg | awk -F: '$1 == "fpr" { print $10; exit }')
+          fpr=$(gpg --with-colons --show-keys sigmaos.gpg | awk -F: '$1 == "fpr" { print $10; exit }')
           [[ $fpr == "40DFB630FF42BCFFB047046CF0134EE680CAC571" ]]
-      - name: The WKD files match omarchy.gpg
+      - name: The WKD files match sigmaos.gpg
         run: |
-          gpg-wks-client -C public/.well-known/openpgpkey --install-key ./omarchy.gpg pkgs@omarchy.org
+          gpg-wks-client -C public/.well-known/openpgpkey --install-key ./sigmaos.gpg pkgs@sigmaos.org
           git status --porcelain
           [[ -z $(git status --porcelain) ]]
 
@@ -43,7 +43,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends gpg-wks-client
       - name: Both methods serve this commit's key and policy file
         run: |
-          dir=public/.well-known/openpgpkey/omarchy.org
+          dir=public/.well-known/openpgpkey/sigmaos.org
           hash=scsaohmoz4qo7bwupkm398ssojww4ioz
           while read -r url file; do
             # Workers Builds deploys main in parallel with this job.
@@ -54,9 +54,9 @@ jobs:
             done
             curl -fsSI "$url" | tr -d '\r' | tee /dev/stderr | grep -qix 'cache-control: no-store'
           done <<EOF
-          https://openpgpkey.omarchy.org/.well-known/openpgpkey/omarchy.org/hu/$hash?l=pkgs $dir/hu/$hash
-          https://openpgpkey.omarchy.org/.well-known/openpgpkey/omarchy.org/policy $dir/policy
-          https://omarchy.org/.well-known/openpgpkey/hu/$hash?l=pkgs $dir/hu/$hash
-          https://omarchy.org/.well-known/openpgpkey/policy $dir/policy
+          https://openpgpkey.sigmaos.org/.well-known/openpgpkey/sigmaos.org/hu/$hash?l=pkgs $dir/hu/$hash
+          https://openpgpkey.sigmaos.org/.well-known/openpgpkey/sigmaos.org/policy $dir/policy
+          https://sigmaos.org/.well-known/openpgpkey/hu/$hash?l=pkgs $dir/hu/$hash
+          https://sigmaos.org/.well-known/openpgpkey/policy $dir/policy
           EOF
-      - run: gpg-wks-client --check pkgs@omarchy.org
+      - run: gpg-wks-client --check pkgs@sigmaos.org
