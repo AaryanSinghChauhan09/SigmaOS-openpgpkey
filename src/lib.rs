@@ -265,8 +265,8 @@ fn parse_old_length(data: &[u8], lt: u8) -> Result<(usize, usize), KeyError> {
                 return Err(KeyError::Packet("truncated 4-octet length".into()));
             }
             let mut len = 0usize;
-            for i in 0..4 {
-                len = (len << 8) | data[i] as usize;
+            for &b in data.iter().take(4) {
+                len = (len << 8) | b as usize;
             }
             Ok((len, 4))
         }
