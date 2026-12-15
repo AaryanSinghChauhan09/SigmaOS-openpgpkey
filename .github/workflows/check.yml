@@ -13,22 +13,37 @@ permissions:
 
 jobs:
   files:
-    # The committed WKD files are exactly what gpg-wks-client writes from
-    # sigmaos.gpg, and sigmaos.gpg is still the key 40DFB630.
+    # The committed WKD files are exactly the export of sigmaos.gpg under
+    # the z-base-32 SHA-1 hash of the "pkgs" local part, and sigmaos.gpg is
+    # still the key 40DFB630. gpg-wks-client cannot regenerate them: the
+    # key's only UID is pkgs@omarchy.org, so --install-key rejects
+    # pkgs@sigmaos.org. The export is byte-identical to what it writes.
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends gpg-wks-client
       - name: sigmaos.gpg is 40DFB630FF42BCFFB047046CF0134EE680CAC571
         run: |
           fpr=$(gpg --with-colons --show-keys sigmaos.gpg | awk -F: '$1 == "fpr" { print $10; exit }')
           [[ $fpr == "40DFB630FF42BCFFB047046CF0134EE680CAC571" ]]
       - name: The WKD files match sigmaos.gpg
         run: |
-          gpg-wks-client -C public/.well-known/openpgpkey --install-key ./sigmaos.gpg pkgs@sigmaos.org
+          fpr=40DFB630FF42BCFFB047046CF0134EE680CAC571
+          home=$(mktemp -d); chmod 700 "$home"
+          GNUPGHOME="$home" gpg --batch --import sigmaos.gpg >/dev/null 2>&1
+          GNUPGHOME="$home" gpg --batch --export "$fpr" > /tmp/wkd-key
+          dir=public/.well-known/openpgpkey/sigmaos.org
+          hash=$(python3 - <<'PY'
+          import hashlib
+          a = "ybndrfg8ejkmcpqxot1uwisza345h769"
+          b = int.from_bytes(hashlib.sha1(b"pkgs").digest(), "big")
+          print("".join(a[(b >> (155 - 5 * i)) & 31] for i in range(32)))
+          PY
+          )
+          cmp /tmp/wkd-key "$dir/hu/$hash"
+          [[ $(find public/.well-known/openpgpkey -type f | wc -l) -eq 2 ]]
           git status --porcelain
           [[ -z $(git status --porcelain) ]]
 
@@ -40,15 +55,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check which live endpoints exist
+      - name: Check which live endpoints serve WKD
         id: endpoints
         run: |
+          # A host counts as deployed only when its WKD policy URL answers
+          # HTTP at all; a connection-level failure means the route was
+          # never deployed, while any HTTP response (even a wrong one) is
+          # checked strictly below.
           sub=false; apex=false
-          curl -fsSI --max-time 15 -o /dev/null https://openpgpkey.sigmaos.org/ && sub=true
-          curl -fsSI --max-time 15 -o /dev/null https://sigmaos.org/ && apex=true
+          curl -s --max-time 15 -o /dev/null "https://openpgpkey.sigmaos.org/.well-known/openpgpkey/sigmaos.org/policy" && sub=true
+          curl -s --max-time 15 -o /dev/null "https://sigmaos.org/.well-known/openpgpkey/policy" && apex=true
           echo "sub=$sub" >> "$GITHUB_OUTPUT"
           echo "apex=$apex" >> "$GITHUB_OUTPUT"
-          [[ $sub == true || $apex == true ]] || echo "::notice::openpgpkey.sigmaos.org and sigmaos.org are not reachable yet; live WKD checks are skipped."
+          [[ $sub == true || $apex == true ]] || echo "::notice::no sigmaos.org WKD endpoint is deployed yet; live checks are skipped."
       - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends gpg-wks-client
         if: steps.endpoints.outputs.sub == 'true' || steps.endpoints.outputs.apex == 'true'
       - name: Both methods serve this commit's key and policy file
