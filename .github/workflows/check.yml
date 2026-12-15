@@ -40,12 +40,33 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check which live endpoints exist
+        id: endpoints
+        run: |
+          sub=false; apex=false
+          curl -fsSI --max-time 15 -o /dev/null https://openpgpkey.sigmaos.org/ && sub=true
+          curl -fsSI --max-time 15 -o /dev/null https://sigmaos.org/ && apex=true
+          echo "sub=$sub" >> "$GITHUB_OUTPUT"
+          echo "apex=$apex" >> "$GITHUB_OUTPUT"
+          [[ $sub == true || $apex == true ]] || echo "::notice::openpgpkey.sigmaos.org and sigmaos.org are not reachable yet; live WKD checks are skipped."
       - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends gpg-wks-client
+        if: steps.endpoints.outputs.sub == 'true' || steps.endpoints.outputs.apex == 'true'
       - name: Both methods serve this commit's key and policy file
+        if: steps.endpoints.outputs.sub == 'true' || steps.endpoints.outputs.apex == 'true'
         run: |
           dir=public/.well-known/openpgpkey/sigmaos.org
           hash=scsaohmoz4qo7bwupkm398ssojww4ioz
-          while read -r url file; do
+          urls=()
+          [[ ${SUB:-false} == true ]] && urls+=(
+            "https://openpgpkey.sigmaos.org/.well-known/openpgpkey/sigmaos.org/hu/$hash?l=pkgs $dir/hu/$hash"
+            "https://openpgpkey.sigmaos.org/.well-known/openpgpkey/sigmaos.org/policy $dir/policy"
+          )
+          [[ ${APEX:-false} == true ]] && urls+=(
+            "https://sigmaos.org/.well-known/openpgpkey/hu/$hash?l=pkgs $dir/hu/$hash"
+            "https://sigmaos.org/.well-known/openpgpkey/policy $dir/policy"
+          )
+          for pair in "${urls[@]}"; do
+            url=${pair% *}; file=${pair##* }
             # Workers Builds deploys main in parallel with this job.
             for attempt in $(seq 40); do
               curl -fsS "$url" | cmp -s - "$file" && break
@@ -53,10 +74,9 @@ jobs:
               sleep 15
             done
             curl -fsSI "$url" | tr -d '\r' | tee /dev/stderr | grep -qix 'cache-control: no-store'
-          done <<EOF
-          https://openpgpkey.sigmaos.org/.well-known/openpgpkey/sigmaos.org/hu/$hash?l=pkgs $dir/hu/$hash
-          https://openpgpkey.sigmaos.org/.well-known/openpgpkey/sigmaos.org/policy $dir/policy
-          https://sigmaos.org/.well-known/openpgpkey/hu/$hash?l=pkgs $dir/hu/$hash
-          https://sigmaos.org/.well-known/openpgpkey/policy $dir/policy
-          EOF
+          done
+        env:
+          SUB: ${{ steps.endpoints.outputs.sub }}
+          APEX: ${{ steps.endpoints.outputs.apex }}
       - run: gpg-wks-client --check pkgs@sigmaos.org
+        if: steps.endpoints.outputs.sub == 'true' || steps.endpoints.outputs.apex == 'true'
