@@ -1,6 +1,6 @@
 ---
 name: sigmaos-openpgpkey-maintenance
-description: Maintain SigmaOS-openpgpkey (sigmaos): Maintain SigmaOS-openpgpkey implementation, tests, security, and SigmaOS fleet parity.
+description: "Maintain SigmaOS-openpgpkey (sigmaos): Maintain SigmaOS-openpgpkey implementation, tests, security, and SigmaOS fleet parity."
 ---
 
 # SigmaOS-openpgpkey Maintenance & Parity Skill
