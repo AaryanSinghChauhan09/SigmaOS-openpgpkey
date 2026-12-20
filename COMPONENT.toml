@@ -1,5 +1,6 @@
 [component]
 name = "openpgpkey"
+description = "SigmaOS OpenPGP key manager"
 id = "sigmaos-openpgpkey"
 kind = "component"
 license = "GPL-3.0-or-later"
