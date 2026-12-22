@@ -1,19 +1,34 @@
 # SigmaOS-openpgpkey
 
-SigmaOS component: **openpgpkey**.
+> SigmaOS OpenPGP key manager
 
-## Overview
-OpenPGP key manager for SigmaOS.
+Manages OpenPGP keys for SigmaOS — generate/list/add/remove keys used for
+package signing, email, and artifact verification.
 
-## Commands
+## Details
 
-`sigmaos-openpgpkey` — OpenPGP key manager.
+- **Kind:** binary (`sigmaos_openpgpkey`)
+- **Language:** Rust
+- **Maturity:** implemented — see `COMPONENT.toml`
+- **License:** GPL-3.0-or-later
 
-- add/list/remove/path
-- State persists under `$XDG_STATE_HOME/sigmaos/`.
+## Build & Test
+
+```sh
+cargo build --release
+cargo test
+cargo clippy -- -D warnings
+cargo fmt --check
+```
+
+## Usage
+
+```sh
+sigmaos-openpgpkey <add|list|remove> [key-id|path]
+sigmaos-openpgpkey --help
+```
 
 ## See Also
 
-- [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
-- [SigmaOS-meta](https://github.com/AaryanSinghChauhan09/SigmaOS-meta) — fleet status & agent guide
-- [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — bootable images + installers
+- [SigmaOS-gpg](https://github.com/AaryanSinghChauhan09/SigmaOS-gpg)
+- [SigmaOS-signing](https://github.com/AaryanSinghChauhan09/SigmaOS-signing)
