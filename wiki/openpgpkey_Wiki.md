@@ -6,7 +6,7 @@ SigmaOS OpenPGP key manager
 
 SigmaOS-openpgpkey is a SigmaOS component. **Kind:** component · **Category:** sigmaos
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-openpgpkey`
 
 **Depends on:** (none)
 
