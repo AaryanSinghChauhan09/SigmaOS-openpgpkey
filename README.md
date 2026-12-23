@@ -30,5 +30,5 @@ sigmaos-openpgpkey --help
 
 ## See Also
 
-- [SigmaOS-gpg](https://github.com/AaryanSinghChauhan09/SigmaOS-gpg)
-- [SigmaOS-signing](https://github.com/AaryanSinghChauhan09/SigmaOS-signing)
+- [SigmaOS-gnupg](https://github.com/AaryanSinghChauhan09/SigmaOS-gnupg)
+- [SigmaOS-package-signing](https://github.com/AaryanSinghChauhan09/SigmaOS-package-signing)
