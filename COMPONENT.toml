@@ -1,5 +1,5 @@
 [component]
-name = "openpgpkey"
+name = "SigmaOS-openpgpkey"
 description = "SigmaOS OpenPGP key manager"
 id = "sigmaos-openpgpkey"
 kind = "component"
