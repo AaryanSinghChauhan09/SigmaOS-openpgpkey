@@ -7,7 +7,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-openpgpkey
-- **Description:** SigmaOS OpenPGP key manager
+- **Description:** OpenPGP key manager
 - **Implementation:** Rust — 2 source file(s), ~476 LOC + 1 shell script(s), ~79 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 2

@@ -8,5 +8,5 @@
   "devDependencies": {
     "wrangler": "4.171.0"
   },
-  "description": "SigmaOS OpenPGP key manager"
+  "description": "OpenPGP key manager"
 }

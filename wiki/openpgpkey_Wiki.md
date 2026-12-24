@@ -1,6 +1,6 @@
 # SigmaOS-openpgpkey Component Wiki
 
-SigmaOS OpenPGP key manager
+OpenPGP key manager
 
 ## Overview
 

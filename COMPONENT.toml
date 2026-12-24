@@ -1,6 +1,6 @@
 [component]
 name = "SigmaOS-openpgpkey"
-description = "SigmaOS OpenPGP key manager"
+description = "OpenPGP key manager"
 id = "sigmaos-openpgpkey"
 kind = "component"
 language = "rust"

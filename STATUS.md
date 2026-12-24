@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS OpenPGP key manager
+- **Description:** OpenPGP key manager
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `openpgpkey` · Version `0.1.0` · Kind `component` · Category `sigmaos`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

@@ -1,6 +1,6 @@
 # SigmaOS-openpgpkey
 
-> SigmaOS OpenPGP key manager
+> OpenPGP key manager
 
 Manages OpenPGP keys for SigmaOS — generate/list/add/remove keys used for
 package signing, email, and artifact verification.
