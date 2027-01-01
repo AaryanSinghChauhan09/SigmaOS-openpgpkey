@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: OpenPGP key manager
- OpenPGP key manager
+ SigmaOS component: OpenPGP key manager
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
