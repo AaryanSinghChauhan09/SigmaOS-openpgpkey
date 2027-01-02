@@ -1,6 +1,7 @@
 ## SigmaOS-openpgpkey
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-openpgpkey — Development Plan
 - [openpgpkey_Wiki](openpgpkey_Wiki.md) — SigmaOS-openpgpkey Component Wiki
 
 ## Fleet
